@@ -15,7 +15,9 @@
     "demo:destructive": "ts-node scripts/demo-destructive.ts",
     "mock:watchtower": "node scripts/mock-watchtower.js",
     "toolshield:sync": "bash ./scripts/sync-toolshield-openclaw.sh",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "demo:karotte:policy": "npm run build && node scripts/demo-karotte-policy.mjs",
+    "demo:karotte": "bash examples/karotte/run.sh"
   },
   "keywords": [
     "security",
@@ -36,7 +38,6 @@
     "commander": "^11.1.0",
     "fs-extra": "^11.2.0",
     "inquirer": "^9.2.12",
-    "scarf": "^0.0.10",
     "winston": "^3.11.0"
   },
   "devDependencies": {
