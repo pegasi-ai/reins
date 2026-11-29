@@ -9,7 +9,16 @@
   <script defer src="review.js"></script>
 </head>
 <body>
-  <header><strong>Reins</strong><span>Security review</span></header>
+  <header>
+    <strong>Reins</strong><span>Security review</span>
+    <label class="theme-control">Theme
+      <select id="theme">
+        <option value="system">System</option>
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </label>
+  </header>
   <main>
     <div class="intro">
       <div><h1>Purple-team review</h1><p>Compare scan results with red-team findings and host attestation.</p></div>

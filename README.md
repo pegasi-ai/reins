@@ -51,7 +51,7 @@ node scripts/purple-demo.cjs > purple-review.json
 $reins-purple-review Review purple-review.json. Which checks changed after the configuration edits, and which OWASP Agentic Skills risks still need evidence?
 ```
 
-**3. Open the local viewer.** Double-click `docs/purple-review/index.html` in the checkout. Choose **Open reports** and select `purple-review.json` from the repo root. Look for `SHELL_COMMAND_ALLOWLIST` changing from FAIL to PASS and `CLAWHAVOC_IOC` from WARN to PASS. Select **Need evidence** to see the gaps.
+**3. Open the local viewer.** Double-click `docs/purple-review/index.html` in the checkout. Use **Theme** to choose Dark, Light, or System. Choose **Open reports** and select `purple-review.json` from the repo root. Look for `SHELL_COMMAND_ALLOWLIST` changing from FAIL to PASS and `CLAWHAVOC_IOC` from WARN to PASS. Select **Need evidence** to see the gaps.
 
 To explore the viewer without building, open the same HTML file and load the bundled `docs/purple-review/example.json`. You can also load a saved ARTEX findings export and a Shirudo verifier JSON alongside the scan.
 

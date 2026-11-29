@@ -14,6 +14,23 @@ const categories = [
 ];
 
 const byId = id => document.getElementById(id);
+const theme = byId('theme');
+const themeKey = 'reins-review-theme';
+try {
+  const saved = localStorage.getItem(themeKey);
+  if (saved === 'dark' || saved === 'light') theme.value = saved;
+} catch {
+  // Some browsers restrict storage for local files.
+}
+document.documentElement.dataset.theme = theme.value;
+theme.onchange = () => {
+  document.documentElement.dataset.theme = theme.value;
+  try {
+    localStorage.setItem(themeKey, theme.value);
+  } catch {
+    // The selection still applies to this page.
+  }
+};
 const sources = new Map();
 const statuses = ['PASS', 'WARN', 'FAIL'];
 function element(tag, text) {
