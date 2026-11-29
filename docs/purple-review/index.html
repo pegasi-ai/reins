@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Purple-team review · Reins</title>
+  <link rel="stylesheet" href="review.css">
+  <script defer src="review.js"></script>
+</head>
+<body>
+  <header><strong>Reins</strong><span>Security review</span></header>
+  <main>
+    <div class="intro">
+      <div><h1>Purple-team review</h1><p>Compare scan results with red-team findings and host attestation.</p></div>
+      <button id="open" type="button">Open reports</button>
+      <input type="file" id="files" accept=".json,application/json" multiple hidden>
+    </div>
+    <p id="feedback" role="status" aria-live="polite">Select local JSON files. To try the exercise, choose example.json from this folder.</p>
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">Evidence sources</h2>
+      <div class="cards">
+        <article><small>Red team</small><h3>ARTEX</h3><p id="artex-summary">No findings export loaded</p></article>
+        <article><small>Configuration</small><h3>Reins</h3><p id="reins-summary">No scan loaded</p></article>
+        <article><small>Host attestation</small><h3>Shirudo</h3><p id="shirudo-summary">No verifier report loaded</p></article>
+      </div>
+    </section>
+    <section aria-labelledby="results-title" id="results" hidden>
+      <div class="section-head"><h2 id="results-title">Report details</h2><button class="secondary" id="clear" type="button">Clear reports</button></div>
+      <div id="details"></div>
+    </section>
+    <section aria-labelledby="ast-title">
+      <div class="section-head"><h2 id="ast-title">OWASP Agentic Skills Top 10</h2>
+        <label>Show <select id="filter"><option value="all">All categories</option><option value="observed">With scan evidence</option><option value="missing">Need evidence</option></select></label>
+      </div>
+      <p>Each row identifies a review question. A scan result covers only the check named in that row.</p>
+      <div id="matrix"></div>
+    </section>
+  </main>
+</body>
+</html>

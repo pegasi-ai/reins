@@ -27,17 +27,20 @@ npm install -g @pegasi-ai/reins
 reins init
 ```
 
+## Review a purple-team exercise locally
+
+Clone the repository and open [the report viewer](docs/purple-review/index.html) in your browser from disk. Choose **Open reports** and select [the included example](docs/purple-review/example.json) to compare two Reins scans. You can also open a saved ARTEX findings export or Shirudo verifier JSON alongside the scans. The viewer works offline.
+
+In Codex, open the checkout and ask `$reins-purple-review` to review the example or your saved reports. The [skill](.agents/skills/reins-purple-review/SKILL.md) includes the commands to generate fresh fixture results. The review uses the OWASP Agentic Skills Top 10 (AST01 through AST10).
+
 ## Claude Code Skill
 
-Install the Reins skill to give Claude Code awareness of your security posture:
+The [Claude Code skill](plugin/skills/reins/SKILL.md) documents the Reins plugin hooks. To copy its instructions into your personal skills directory from this checkout, run:
 
 ```bash
 mkdir -p ~/.claude/skills/reins
-curl -o ~/.claude/skills/reins/SKILL.md \
-  https://raw.githubusercontent.com/pegasi-ai/reins/main/.claude/skills/reins/SKILL.md
+cp plugin/skills/reins/SKILL.md ~/.claude/skills/reins/SKILL.md
 ```
-
-Or clone the repo — the skill is included at `.claude/skills/reins/` automatically.
 
 ## Demo
 
