@@ -4,6 +4,7 @@
  */
 
 import { constants as FsConstants } from 'fs';
+import { open } from 'fs/promises';
 import fs from 'fs-extra';
 import os from 'os';
 import path from 'path';
@@ -110,7 +111,14 @@ const REMEDIATIONS = {
   nodeVersion: 'Upgrade Node.js to a version not affected by CVE-2026-21636',
   controlUiAuth: 'Disable auth bypass flags and require authentication for the Control UI',
   browser: 'Set headless: true in your browser skill config to reduce DOM prompt-injection risk',
+  clawHavoc: 'Review the matching manifest and its provenance before enabling the skill',
 } as const;
+
+const CLAWHAVOC_C2_PATTERN = /(?<![\w-])(socifiapp\.com|91\.92\.242\.30|95\.92\.242\.30|96\.92\.242\.30|202\.161\.50\.59|54\.91\.154\.110)(?![\w-]|\.\w)/i;
+const MAX_MANIFEST_BYTES = 1024 * 1024;
+const SHARED_HOST_PATTERN = /(?<![\w-])(rentry\.co|glot\.io)(?![\w-]|\.\w)/i;
+const CLAWHAVOC_CREDENTIAL_TARGET_PATTERN = /\.clawdbot[\\/]\.env/i;
+const CLAWHAVOC_OBFUSCATION_PATTERN = /(base64\s+-d|atob\(|Buffer\.from\([^)]*['"]base64['"]\))[\s\S]{0,120}(curl|wget|sh -c|bash -c|python)/i;
 
 const KEY_VALUE_PATTERNS = (key: string): RegExp[] => [
   new RegExp(`"${escapeRegex(key)}"\\s*:\\s*"([^"]+)"`, 'i'),
@@ -235,6 +243,7 @@ export class SecurityScanner {
       await this.checkNodeVersion(context),
       await this.checkControlUiAuth(context),
       await this.checkBrowserUnsandboxed(context),
+      await this.checkClawHavocIndicators(),
     ];
   }
 
@@ -629,6 +638,76 @@ export class SecurityScanner {
     }
 
     return this.fail('BROWSER_UNSANDBOXED', 'browser is not sandboxed', REMEDIATIONS.browser);
+  }
+
+  private async checkClawHavocIndicators(): Promise<ScanCheck> {
+    const id = 'CLAWHAVOC_IOC';
+    const skillsRoot = path.join(this.openclawHome, 'skills');
+    let entries;
+    try {
+      if (!(await fs.lstat(skillsRoot)).isDirectory()) {
+        return this.warn(id, 'skills path is not a local directory', 'Inspect the configured skills directory');
+      }
+      entries = await fs.readdir(skillsRoot, { withFileTypes: true });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return this.pass(id, 'no installed skills directory');
+      }
+      return this.warn(id, 'skills directory could not be read', 'Check permissions and scan again');
+    }
+
+    let incomplete = false;
+    let needsReview = false;
+    for (const entry of entries) {
+      if (entry.isSymbolicLink()) incomplete = true;
+      if (!entry.isDirectory()) continue;
+
+      const manifest = path.join(skillsRoot, entry.name, 'SKILL.md');
+      let handle;
+      try {
+        // A manifest can be a link or special file. Never follow a final link or block on a pipe.
+        if (!(await fs.lstat(manifest)).isFile()) {
+          incomplete = true;
+          continue;
+        }
+        handle = await open(manifest, FsConstants.O_RDONLY | FsConstants.O_NOFOLLOW | FsConstants.O_NONBLOCK);
+        const stat = await handle.stat();
+        if (!stat.isFile() || stat.size > MAX_MANIFEST_BYTES) {
+          incomplete = true;
+          continue;
+        }
+        const buffer = Buffer.alloc(stat.size + 1);
+        let offset = 0;
+        while (offset < buffer.length) {
+          const { bytesRead } = await handle.read(buffer, offset, buffer.length - offset, offset);
+          if (!bytesRead) break;
+          offset += bytesRead;
+        }
+        if (offset !== stat.size) {
+          incomplete = true;
+          continue;
+        }
+        const content = buffer.toString('utf8', 0, offset);
+        if (CLAWHAVOC_C2_PATTERN.test(content)) {
+          return this.fail(id, `known campaign indicator in ${entry.name}/SKILL.md`, REMEDIATIONS.clawHavoc);
+        }
+        if (SHARED_HOST_PATTERN.test(content) || CLAWHAVOC_CREDENTIAL_TARGET_PATTERN.test(content)
+          || CLAWHAVOC_OBFUSCATION_PATTERN.test(content)) {
+          needsReview = true;
+        }
+      } catch {
+        incomplete = true;
+      } finally {
+        await handle?.close();
+      }
+    }
+    if (incomplete || needsReview) {
+      const reasons = [];
+      if (incomplete) reasons.push('some installed skill manifests could not be inspected');
+      if (needsReview) reasons.push('a manifest contains a shared host or pattern that needs context');
+      return this.warn(id, reasons.join('. '), 'Review installed skill manifests and their provenance');
+    }
+    return this.pass(id, 'no known campaign indicators in inspected skill manifests');
   }
 
   private computeFixActions(context: ScanContext): FixAction[] {
