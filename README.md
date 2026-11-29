@@ -27,11 +27,33 @@ npm install -g @pegasi-ai/reins
 reins init
 ```
 
-## Review a purple-team exercise locally
+## Purple-team quickstart
 
-Clone the repository and open [the report viewer](docs/purple-review/index.html) in your browser from disk. Choose **Open reports** and select [the included example](docs/purple-review/example.json) to compare two Reins scans. You can also open a saved ARTEX findings export or Shirudo verifier JSON alongside the scans. The viewer works offline.
+Compare an agent's shell permissions and installed skill manifests before and after a configuration change. The offline viewer shows which OWASP Agentic Skills Top 10 categories have related scan evidence and which still need review.
 
-In Codex, open the checkout and ask `$reins-purple-review` to review the example or your saved reports. The [skill](.agents/skills/reins-purple-review/SKILL.md) includes the commands to generate fresh fixture results. The review uses the OWASP Agentic Skills Top 10 (AST01 through AST10).
+![Reins viewer comparing baseline and retest scans, displaying ARTEX and Shirudo reports, and filtering OWASP evidence gaps](public/reins-purple-team-preview.gif)
+
+The preview uses a real Reins fixture scan and synthetic ARTEX findings and Shirudo verifier results.
+
+**1. Clone and run the exercise.** From a terminal with Git, Node.js 18 or later, and npm, run:
+
+```sh
+git clone https://github.com/pegasi-ai/reins.git
+cd reins
+npm ci --ignore-scripts
+npm run build
+node scripts/purple-demo.cjs > purple-review.json
+```
+
+**2. Review the results in Codex.** Open the cloned `reins` folder in Codex and paste this prompt into a new chat. The checkout includes the [purple-team skill](.agents/skills/reins-purple-review/SKILL.md).
+
+```text
+$reins-purple-review Review purple-review.json. Which checks changed after the configuration edits, and which OWASP Agentic Skills risks still need evidence?
+```
+
+**3. Open the local viewer.** Double-click `docs/purple-review/index.html` in the checkout. Use **Theme** to choose Dark, Light, or System. Choose **Open reports** and select `purple-review.json` from the repo root. Look for `SHELL_COMMAND_ALLOWLIST` changing from FAIL to PASS and `CLAWHAVOC_IOC` from WARN to PASS. Select **Need evidence** to see the gaps.
+
+To explore the viewer without building, open the same HTML file and load the bundled `docs/purple-review/example.json`. You can also load a saved ARTEX findings export and a Shirudo verifier JSON alongside the scan.
 
 ## Claude Code Skill
 
