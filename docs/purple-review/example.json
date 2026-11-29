@@ -1,0 +1,175 @@
+{
+  "format": "reins-fixture-v1",
+  "baseline": {
+    "checks": [
+      {
+        "id": "GATEWAY_BINDING",
+        "status": "FAIL",
+        "message": "gateway host missing from config",
+        "remediation": "Set \"gateway\": { \"host\": \"127.0.0.1\" } in openclaw.json, then access via SSH tunnel only"
+      },
+      {
+        "id": "API_KEYS_EXPOSURE",
+        "status": "PASS",
+        "message": "no plaintext API keys found in config files"
+      },
+      {
+        "id": "FILE_PERMISSIONS",
+        "status": "FAIL",
+        "message": "loose permissions on openclaw.json (644)",
+        "remediation": "Set config file permissions to 600 (chmod 600 <config-file>)"
+      },
+      {
+        "id": "HTTPS_TLS",
+        "status": "WARN",
+        "message": "HTTPS/TLS not configured",
+        "remediation": "Configure HTTPS/TLS with a certificate before exposing the gateway outside localhost"
+      },
+      {
+        "id": "SHELL_COMMAND_ALLOWLIST",
+        "status": "FAIL",
+        "message": "shell access allowed without restrictions",
+        "remediation": "Add tools.exec.safeBins or an equivalent allowlist to restrict shell execution"
+      },
+      {
+        "id": "SENSITIVE_DIRECTORIES",
+        "status": "PASS",
+        "message": "sensitive directories protected or excluded"
+      },
+      {
+        "id": "WEBHOOK_AUTH",
+        "status": "PASS",
+        "message": "webhook auth configured or no webhooks found"
+      },
+      {
+        "id": "SANDBOX_ISOLATION",
+        "status": "WARN",
+        "message": "no sandbox or Docker isolation detected",
+        "remediation": "Run OpenClaw inside Docker or another sandboxed environment"
+      },
+      {
+        "id": "DEFAULT_WEAK_CREDENTIALS",
+        "status": "FAIL",
+        "message": "no gateway auth token configured",
+        "remediation": "Set a strong gateway token and remove default or undefined credentials"
+      },
+      {
+        "id": "RATE_LIMITING",
+        "status": "WARN",
+        "message": "no rate limiting configured",
+        "remediation": "Configure rate limiting or throttling on the gateway"
+      },
+      {
+        "id": "NODEJS_VERSION",
+        "status": "PASS",
+        "message": "Node.js 26.4.0 is not affected by CVE-2026-21636"
+      },
+      {
+        "id": "CONTROL_UI_AUTH",
+        "status": "PASS",
+        "message": "Control UI auth bypass disabled"
+      },
+      {
+        "id": "BROWSER_UNSANDBOXED",
+        "status": "FAIL",
+        "message": "browser is not sandboxed",
+        "remediation": "Set headless: true in your browser skill config to reduce DOM prompt-injection risk"
+      },
+      {
+        "id": "CLAWHAVOC_IOC",
+        "status": "WARN",
+        "message": "a manifest contains a shared host or pattern that needs context",
+        "remediation": "Review installed skill manifests and their provenance"
+      }
+    ],
+    "score": 5,
+    "total": 14,
+    "verdict": "EXPOSED",
+    "timestamp": "2026-11-29T15:28:03.730Z"
+  },
+  "retest": {
+    "checks": [
+      {
+        "id": "GATEWAY_BINDING",
+        "status": "FAIL",
+        "message": "gateway host missing from config",
+        "remediation": "Set \"gateway\": { \"host\": \"127.0.0.1\" } in openclaw.json, then access via SSH tunnel only"
+      },
+      {
+        "id": "API_KEYS_EXPOSURE",
+        "status": "PASS",
+        "message": "no plaintext API keys found in config files"
+      },
+      {
+        "id": "FILE_PERMISSIONS",
+        "status": "FAIL",
+        "message": "loose permissions on openclaw.json (644)",
+        "remediation": "Set config file permissions to 600 (chmod 600 <config-file>)"
+      },
+      {
+        "id": "HTTPS_TLS",
+        "status": "WARN",
+        "message": "HTTPS/TLS not configured",
+        "remediation": "Configure HTTPS/TLS with a certificate before exposing the gateway outside localhost"
+      },
+      {
+        "id": "SHELL_COMMAND_ALLOWLIST",
+        "status": "PASS",
+        "message": "shell command allowlist configured"
+      },
+      {
+        "id": "SENSITIVE_DIRECTORIES",
+        "status": "PASS",
+        "message": "sensitive directories protected or excluded"
+      },
+      {
+        "id": "WEBHOOK_AUTH",
+        "status": "PASS",
+        "message": "webhook auth configured or no webhooks found"
+      },
+      {
+        "id": "SANDBOX_ISOLATION",
+        "status": "WARN",
+        "message": "no sandbox or Docker isolation detected",
+        "remediation": "Run OpenClaw inside Docker or another sandboxed environment"
+      },
+      {
+        "id": "DEFAULT_WEAK_CREDENTIALS",
+        "status": "FAIL",
+        "message": "no gateway auth token configured",
+        "remediation": "Set a strong gateway token and remove default or undefined credentials"
+      },
+      {
+        "id": "RATE_LIMITING",
+        "status": "WARN",
+        "message": "no rate limiting configured",
+        "remediation": "Configure rate limiting or throttling on the gateway"
+      },
+      {
+        "id": "NODEJS_VERSION",
+        "status": "PASS",
+        "message": "Node.js 26.4.0 is not affected by CVE-2026-21636"
+      },
+      {
+        "id": "CONTROL_UI_AUTH",
+        "status": "PASS",
+        "message": "Control UI auth bypass disabled"
+      },
+      {
+        "id": "BROWSER_UNSANDBOXED",
+        "status": "FAIL",
+        "message": "browser is not sandboxed",
+        "remediation": "Set headless: true in your browser skill config to reduce DOM prompt-injection risk"
+      },
+      {
+        "id": "CLAWHAVOC_IOC",
+        "status": "PASS",
+        "message": "no known campaign indicators in inspected skill manifests"
+      }
+    ],
+    "score": 7,
+    "total": 14,
+    "verdict": "EXPOSED",
+    "timestamp": "2026-11-29T15:28:03.733Z"
+  }
+}
