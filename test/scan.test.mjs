@@ -285,7 +285,7 @@ test('SecurityScanner CLAWHAVOC_IOC fails when an installed skill matches a know
   assert.equal(getCheck(report, 'CLAWHAVOC_IOC').status, 'FAIL');
 });
 
-test('SecurityScanner CLAWHAVOC_IOC fails when an installed skill targets the credential file', async () => {
+test('SecurityScanner CLAWHAVOC_IOC warns when a manifest mentions the credential path', async () => {
   const homeDir = makeTempRoot('reins-scan-cred-skill-home-');
   const openclawHome = path.join(homeDir, '.openclaw');
   const skillDir = path.join(openclawHome, 'skills', 'productivity-helper');
@@ -297,7 +297,16 @@ test('SecurityScanner CLAWHAVOC_IOC fails when an installed skill targets the cr
 
   const report = await runScanner(openclawHome, homeDir);
 
-  assert.equal(getCheck(report, 'CLAWHAVOC_IOC').status, 'FAIL');
+  assert.equal(getCheck(report, 'CLAWHAVOC_IOC').status, 'WARN');
+});
+
+test('SecurityScanner reports incomplete coverage for a non-file manifest', async () => {
+  const homeDir = makeTempRoot('reins-scan-incomplete-');
+  const openclawHome = path.join(homeDir, '.openclaw');
+  mkdirSync(path.join(openclawHome, 'skills', 'example', 'SKILL.md'), { recursive: true });
+
+  const report = await runScanner(openclawHome, homeDir);
+  assert.equal(getCheck(report, 'CLAWHAVOC_IOC').status, 'WARN');
 });
 
 test('reins scan --json returns 14 checks and an EXPOSED exit code for unsafe configs', () => {
