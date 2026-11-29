@@ -71,15 +71,41 @@ function table(headers, rows) {
     heading.append(cell);
   }
   const body = grid.createTBody();
-  for (const values of rows) {
-    const row = body.insertRow();
-    for (const value of values) {
-      const cell = row.insertCell();
-      cell.textContent = value ?? 'Not supplied';
-      if (statuses.includes(value)) cell.className = value.toLowerCase();
+  const pageSize = 50;
+  function showRows(start) {
+    body.replaceChildren();
+    for (const values of rows.slice(start, start + pageSize)) {
+      const row = body.insertRow();
+      for (const value of values) {
+        const cell = row.insertCell();
+        cell.textContent = value ?? 'Not supplied';
+        if (statuses.includes(value)) cell.className = value.toLowerCase();
+      }
     }
   }
+  showRows(0);
   wrap.append(grid);
+  if (rows.length > pageSize) {
+    let start = 0;
+    const controls = element('div');
+    controls.className = 'pager';
+    const prev = element('button', 'Previous');
+    const next = element('button', 'Next');
+    const count = element('span');
+    count.setAttribute('aria-live', 'polite');
+    function pageTo(offset) {
+      start = offset;
+      showRows(start);
+      prev.disabled = start === 0;
+      next.disabled = start + pageSize >= rows.length;
+      count.textContent = (start + 1) + ' to ' + Math.min(start + pageSize, rows.length) + ' of ' + rows.length;
+    }
+    prev.onclick = () => pageTo(start - pageSize);
+    next.onclick = () => pageTo(start + pageSize);
+    controls.append(prev, count, next);
+    wrap.append(controls);
+    pageTo(0);
+  }
   return wrap;
 }
 
