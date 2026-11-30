@@ -7,7 +7,7 @@
   "bin": {
     "reins": "./dist/cli/index.js"
   },
-  "scripts": {
+    "scripts": {
     "build": "tsc",
     "test": "npm run build && node --test test/**/*.test.mjs",
     "lint": "eslint src --ext .ts",
